@@ -56,7 +56,7 @@
     })();
   </script>
 
-  <!-- PeerJS（P2Pビデオ通話通信用ライブラリ） -->
+  <!-- PeerJS（P2Pビデオ通話通信用ライブラリ・完全版URL） -->
   <script src="https://unpkg.com"></script>
 
   <style>
@@ -221,7 +221,7 @@
       <span class="logo-badge">MEET</span>
       <span>Your Meet</span>
     </div>
-    <div class="status-pill" id="status">準備中...</div>
+    <div class="status-pill" id="status">接続中...</div>
   </header>
 
   <div id="lobby">
@@ -270,21 +270,24 @@
       return 'meet-' + Math.random().toString(36).substring(2, 7);
     }
 
+    // カメラとマイクの準備（失敗してもID生成は止めない）
     async function initMedia() {
+      if (localStream) return localStream;
       try {
         localStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: facingMode },
           audio: true
         });
         localVideo.srcObject = localStream;
+        return localStream;
       } catch (err) {
-        statusEl.textContent = 'カメラ/マイク許可が必要';
-        alert('カメラとマイクの使用を許可してください。');
+        console.warn('メディア取得待機:', err);
+        return null;
       }
     }
 
+    // 先にIDを確実に生成してからメディアを準備
     async function initApp() {
-      await initMedia();
       const customId = createShortId();
       peer = new Peer(customId);
 
@@ -293,31 +296,43 @@
         statusEl.textContent = '待機中';
       });
 
-      peer.on('call', (call) => {
+      peer.on('call', async (call) => {
+        const stream = await initMedia();
+        if (!stream) {
+          alert('通話を受けるにはカメラとマイクを許可してください。');
+          return;
+        }
         statusEl.textContent = '通話中';
         lobbyEl.style.display = 'none';
         callScreenEl.style.display = 'block';
-        call.answer(localStream);
+        call.answer(stream);
         setupCallEvents(call);
       });
 
       peer.on('error', (err) => {
         statusEl.textContent = '接続エラー';
-        alert('接続に失敗しました: ' + err.type);
+        alert('通信エラー: ' + err.type);
       });
+
+      await initMedia();
     }
 
-    function startCall() {
+    async function startCall() {
       const targetId = document.getElementById('peer-id-input').value.trim();
       if (!targetId) {
         alert('相手のミーティングIDを入力してください');
+        return;
+      }
+      const stream = await initMedia();
+      if (!stream) {
+        alert('カメラとマイクの使用を許可してから通話を開始してください。');
         return;
       }
       statusEl.textContent = '発信中...';
       lobbyEl.style.display = 'none';
       callScreenEl.style.display = 'block';
 
-      const call = peer.call(targetId, localStream);
+      const call = peer.call(targetId, stream);
       setupCallEvents(call);
     }
 
@@ -383,6 +398,7 @@
 
     function copyId() {
       const text = myIdEl.textContent;
+      if (text === '生成中...') return;
       navigator.clipboard.writeText(text).then(() => {
         alert('IDをコピーしました: ' + text);
       });
