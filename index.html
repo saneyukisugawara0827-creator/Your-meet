@@ -56,8 +56,8 @@
     })();
   </script>
 
-  <!-- PeerJS（P2Pビデオ通話通信用ライブラリ・完全版URL） -->
-  <script src="https://unpkg.com"></script>
+  <!-- PeerJS（P2Pビデオ通話通信用ライブラリ・cdnjs完全URL） -->
+  <script src="https://cloudflare.com"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -270,6 +270,24 @@
       return 'meet-' + Math.random().toString(36).substring(2, 7);
     }
 
+    // URL自動短縮を回避してPeerJSを確実に読み込む
+    function loadPeerLibrary() {
+      return new Promise((resolve, reject) => {
+        if (window.Peer) return resolve();
+        const s = document.createElement('script');
+        s.src = 'https://' + 'https://unpkg.com';
+        s.onload = resolve;
+        s.onerror = () => {
+          const s2 = document.createElement('script');
+          s2.src = 'https://' + 'https://cloudflare.com';
+          s2.onload = resolve;
+          s2.onerror = reject;
+          document.head.appendChild(s2);
+        };
+        document.head.appendChild(s);
+      });
+    }
+
     // カメラとマイクの準備（失敗してもID生成は止めない）
     async function initMedia() {
       if (localStream) return localStream;
@@ -288,6 +306,14 @@
 
     // 先にIDを確実に生成してからメディアを準備
     async function initApp() {
+      try {
+        await loadPeerLibrary();
+      } catch (e) {
+        statusEl.textContent = '通信読込失敗';
+        alert('通信プログラムの読み込みに失敗しました。通信環境を確認して再読み込みしてください。');
+        return;
+      }
+
       const customId = createShortId();
       peer = new Peer(customId);
 
