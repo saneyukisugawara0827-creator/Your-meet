@@ -1,434 +1,394 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<link id="appIcon" rel="apple-touch-icon">
-<!-- iPhone ホーム画面追加時の設定一式 -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Your Meet">
-<!-- iPhone ホーム画面アイコン & ブラウザタブアイコン（PNG Base64） -->
-<link rel="apple-touch-icon" id="app-icon-ios" href="">
-<link rel="icon" type="image/png" id="app-icon-fav" href="">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Your Meet</title>
 
-<script>
-  (function() {
-    const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 512;
-    const ctx = c.getContext('2d');
+  <!-- iPhone ホーム画面追加時のアプリ化設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Your Meet">
 
-    // 1. 背景グラデーション（エメラルドグリーン → ブルー）
-    const grad = ctx.createLinearGradient(0, 0, 512, 512);
-    grad.addColorStop(0, '#00c853');
-    grad.addColorStop(1, '#0091ea');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 512);
+  <!-- iPhone ホーム画面アイコン & ブラウザタブアイコン -->
+  <link rel="apple-touch-icon" id="app-icon-ios" href="">
+  <link rel="icon" type="image/png" id="app-icon-fav" href="">
 
-    // 2. ビデオカメラ本体（白・角丸）
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(105, 155, 205, 155, 30);
-    ctx.fill();
-
-    // 3. ビデオカメラのレンズ部分（右側の台形）
-    ctx.beginPath();
-    ctx.moveTo(325, 195);
-    ctx.lineTo(410, 153);
-    ctx.lineTo(410, 312);
-    ctx.lineTo(325, 270);
-    ctx.closePath();
-    ctx.fill();
-
-    // 4. 下部テキスト「Your Meet」（横幅に収まるようサイズ調整済み）
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 46px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Your Meet', 256, 425);
-
-    // 5. PNG形式のBase64データURLに変換してセット
-    const pngBase64 = c.toDataURL('image/png');
-    document.getElementById('app-icon-ios').href = pngBase64;
-    document.getElementById('app-icon-fav').href = pngBase64;
-  })();
-</script>
+  <!-- 「Your Meet」専用アイコン（PNG Base64）自動生成スクリプト -->
   <script>
-(function(){
-  var c=document.createElement('canvas');c.width=180;c.height=180;
-  var x=c.getContext('2d');
-  var g=x.createLinearGradient(0,0,180,180);
-  g.addColorStop(0,'#38bdf8');
-  g.addColorStop(1,'#2563eb');
-  x.fillStyle=g;x.fillRect(0,0,180,180);
-  x.fillStyle='#ffffff';
-  x.beginPath();x.roundRect(38,62,74,56,12);x.fill();
-  x.beginPath();x.moveTo(114,82);x.lineTo(144,64);x.lineTo(144,116);x.lineTo(114,98);x.closePath();x.fill();
-  document.getElementById('appIcon').href=c.toDataURL('image/png');
-})();
-</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="your meet">
-<title>Your Meet</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b0d14;color:#f1f5f9;font-family:-apple-system,sans-serif}
-.lobby{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100dvh;padding:20px;gap:14px;text-align:center}
-.logo{font-size:26px;font-weight:800;color:#38bdf8}
-.sub{font-size:13px;color:#94a3b8;max-width:300px;line-height:1.5}
-.card{background:#141824;border:1px solid #283046;border-radius:20px;padding:18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
-input{width:100%;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;padding:12px;border-radius:12px;font-size:16px;text-align:center;outline:none}
-.btn{background:#1e2436;border:1px solid #283046;color:#f1f5f9;padding:12px;border-radius:12px;font-size:15px;font-weight:700}
-.btn.acc{background:#38bdf8;color:#0b0d14;border:none}
-.call{display:none;position:relative;width:100%;height:100dvh;background:#000;overflow:hidden}
-.call.active{display:block}
-#mainVid{width:100%;height:100%;object-fit:cover}
-#pipVid{position:absolute;top:56px;right:12px;width:108px;height:152px;object-fit:cover;border-radius:14px;border:2px solid #38bdf8;background:#141824;z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.6)}
-.mirror{transform:scaleX(-1)}
-.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:15;gap:6px}
-.badge{background:rgba(20,24,36,.85);padding:6px 10px;border-radius:99px;font-size:12px;border:1px solid #283046}
-.sbtn{background:rgba(56,189,248,.2);border:1px solid #38bdf8;color:#38bdf8;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.reactbar{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:rgba(20,24,36,.8);padding:6px 12px;border-radius:99px;z-index:15}
-.rbtn{background:none;border:none;font-size:22px}
-.dock{position:absolute;bottom:16px;left:10px;right:10px;display:flex;justify-content:center;gap:8px;z-index:15}
-.cbtn{width:48px;height:48px;border-radius:50%;border:none;background:rgba(30,36,54,.9);color:#f1f5f9;font-size:20px;position:relative}
-.cbtn.off{background:#ef4444;color:#fff}
-.cbtn.end{background:#ef4444;color:#fff;width:58px;border-radius:24px}
-.dot{display:none;position:absolute;top:2px;right:2px;width:10px;height:10px;background:#38bdf8;border-radius:50%}
-.float-emo{position:absolute;bottom:140px;font-size:40px;animation:rise 2.2s ease-out forwards;pointer-events:none;z-index:20}
-@keyframes rise{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-260px) scale(1.4)}}
-.drawer{display:none;position:absolute;inset:0;background:rgba(11,13,20,.94);z-index:30;flex-direction:column;padding:14px}
-.drawer.open{display:flex}
-.dhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #283046}
-#cbox{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:8px}
-.cmsg{max-width:80%;padding:8px 12px;border-radius:14px;font-size:14px;word-break:break-word}
-.cme{align-self:flex-end;background:#2563eb}
-.cyou{align-self:flex-start;background:#1e2436}
-.cbar{display:flex;gap:6px;padding-top:8px}
-.cbar input{text-align:left;padding:10px}
-.f-none{filter:none}.f-bright{filter:brightness(1.18) contrast(1.05) saturate(1.1)}.f-bw{filter:grayscale(1)}.f-sepia{filter:sepia(.75)}
-</style>
+    (function() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#00c853');
+      grad.addColorStop(1, '#0091ea');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(105, 155, 205, 155, 30);
+      } else {
+        ctx.rect(105, 155, 205, 155);
+      }
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(325, 195);
+      ctx.lineTo(410, 153);
+      ctx.lineTo(410, 312);
+      ctx.lineTo(325, 270);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 46px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Your Meet', 256, 425);
+
+      const pngBase64 = c.toDataURL('image/png');
+      document.getElementById('app-icon-ios').href = pngBase64;
+      document.getElementById('app-icon-fav').href = pngBase64;
+    })();
+  </script>
+
+  <!-- PeerJS（P2Pビデオ通話通信用ライブラリ） -->
+  <script src="https://unpkg.com"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #121417;
+      color: #ffffff;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 14px 18px;
+      background: #1c1f24;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2c313a;
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+    .logo {
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-badge {
+      background: linear-gradient(135deg, #00c853, #0091ea);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .status-pill {
+      font-size: 12px;
+      background: #2a2f38;
+      padding: 5px 10px;
+      border-radius: 20px;
+      color: #a0aab8;
+    }
+    #lobby {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      gap: 20px;
+      text-align: center;
+    }
+    .card {
+      background: #1c1f24;
+      border: 1px solid #2c313a;
+      border-radius: 18px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .my-id-box {
+      background: #121417;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 16px;
+      color: #00e676;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid #383e4a;
+      background: #121417;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: #0091ea; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:active { opacity: 0.75; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00c853, #0091ea);
+      color: #fff;
+    }
+    .btn-sub {
+      background: #2c313a;
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    #call-screen {
+      display: none;
+      flex: 1;
+      position: relative;
+      background: #000;
+    }
+    #remote-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #local-video {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 110px;
+      height: 155px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: #1c1f24;
+      transform: scaleX(-1);
+    }
+    .controls {
+      position: absolute;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 14px;
+      background: rgba(28, 31, 36, 0.88);
+      backdrop-filter: blur(10px);
+      padding: 12px 20px;
+      border-radius: 40px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .ctrl-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: #2c313a;
+      color: #fff;
+      padding: 0;
+    }
+    .ctrl-btn.off { background: #e53935; }
+    .ctrl-btn.end { background: #d50000; width: 60px; border-radius: 30px; }
+  </style>
 </head>
 <body>
-<div id="lobby" class="lobby">
-  <div class="logo">📹 Your Meet</div>
-  <div id="libStat" class="sub">通信エンジン準備中...</div>
-  <div class="card">
-    <input id="nameInp" placeholder="あなたのニックネーム（例：たくや）">
-    <button class="btn acc" onclick="createRoom()">✨ 新しいルームを作る</button>
-    <div style="font-size:11px;color:#64748b;margin:4px 0">── または番号を入力して参加 ──</div>
-    <input id="roomInp" placeholder="相手の6桁ルーム番号" inputmode="numeric">
-    <button class="btn" onclick="joinRoom()">🚀 ルームに参加する</button>
-  </div>
-</div>
 
-<div id="call" class="call">
-  <video id="mainVid" autoplay playsinline></video>
-  <video id="pipVid" autoplay playsinline muted onclick="swapVids()"></video>
-  <div class="topbar">
-    <div id="statusBadge" class="badge">準備中...</div>
-    <button class="sbtn" onclick="copyInvite()">🔗 招待リンクコピー</button>
-  </div>
-  <div class="reactbar">
-    <button class="rbtn" onclick="sendReact('👍')">👍</button>
-    <button class="rbtn" onclick="sendReact('❤️')">❤️</button>
-    <button class="rbtn" onclick="sendReact('😂')">😂</button>
-    <button class="rbtn" onclick="sendReact('👏')">👏</button>
-    <button class="rbtn" onclick="sendReact('🎉')">🎉</button>
-  </div>
-  <div class="dock">
-    <button id="micBtn" class="cbtn" onclick="togMic()">🎙</button>
-    <button id="camBtn" class="cbtn" onclick="togCam()">📷</button>
-    <button class="cbtn" onclick="flipCam()">🔄</button>
-    <button id="fltBtn" class="cbtn" onclick="nextFilter()">✨</button>
-    <button class="cbtn" onclick="openChat()">💬<span id="chatDot" class="dot"></span></button>
-    <button class="cbtn end" onclick="endCall()">📞</button>
-  </div>
-  <div id="drawer" class="drawer">
-    <div class="dhead"><b>💬 通話中チャット</b><button class="btn" style="padding:6px 12px" onclick="closeChat()">✕ 閉じる</button></div>
-    <div id="cbox"></div>
-    <div class="cbar">
-      <input id="cinp" placeholder="メッセージを入力...">
-      <button class="btn acc" style="width:70px" onclick="sendChat()">送信</button>
+  <header>
+    <div class="logo">
+      <span class="logo-badge">MEET</span>
+      <span>Your Meet</span>
+    </div>
+    <div class="status-pill" id="status">準備中...</div>
+  </header>
+
+  <div id="lobby">
+    <div class="card">
+      <div style="font-size:14px; color:#a0aab8;">あなたのミーティングID（相手に共有）</div>
+      <div class="my-id-box">
+        <span id="my-id">生成中...</span>
+        <button class="btn-sub" onclick="copyId()">コピー</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px; color:#a0aab8;">相手のIDを入力して通話を開始</div>
+      <input type="text" id="peer-id-input" placeholder="相手のミーティングIDを入力">
+      <button class="btn-primary" onclick="startCall()">📹 通話を開始する</button>
     </div>
   </div>
-</div>
-<script>
-var peer = null, conn = null, activeCall = null;
-var localStream = null, remoteStream = null;
-var myRoom = '', isFront = true, micOn = true, camOn = true, swapped = false;
-var filters = ['f-none', 'f-bright', 'f-bw', 'f-sepia'];
-var fNames = ['標準', '美肌', 'モノクロ', 'セピア'];
-var fIdx = 0;
+  <div id="call-screen">
+    <video id="remote-video" autoplay playsinline></video>
+    <video id="local-video" autoplay muted playsinline></video>
 
-function getPeerCfg() {
-  var g = ['stun', 'l', 'google', 'com'].join('.');
-  var g1 = ['stun1', 'l', 'google', 'com'].join('.');
-  return {
-    debug: 1,
-    config: {
-      iceServers: [
-        { urls: 'stun:' + g + ':19302' },
-        { urls: 'stun:' + g1 + ':19302' }
-      ]
+    <div class="controls">
+      <button class="ctrl-btn" id="mic-btn" onclick="toggleMic()" title="マイク切替">🎤</button>
+      <button class="ctrl-btn" id="cam-btn" onclick="toggleCam()" title="カメラ切替">📷</button>
+      <button class="ctrl-btn" onclick="switchCamera()" title="内外カメラ切替">🔄</button>
+      <button class="ctrl-btn end" onclick="endCall()" title="通話終了">📞</button>
+    </div>
+  </div>
+
+  <script>
+    let peer = null;
+    let localStream = null;
+    let currentCall = null;
+    let micEnabled = true;
+    let camEnabled = true;
+    let facingMode = 'user';
+
+    const statusEl = document.getElementById('status');
+    const myIdEl = document.getElementById('my-id');
+    const lobbyEl = document.getElementById('lobby');
+    const callScreenEl = document.getElementById('call-screen');
+    const localVideo = document.getElementById('local-video');
+    const remoteVideo = document.getElementById('remote-video');
+
+    function createShortId() {
+      return 'meet-' + Math.random().toString(36).substring(2, 7);
     }
-  };
-}
 
-(function loadPeerLib() {
-  var st = document.getElementById('libStat');
-  var s = document.createElement('script');
-  var host = ['cdnjs', 'cloudflare', 'com'].join('.');
-  s.src = location.protocol + '//' + host + '/ajax/libs/peerjs/1.5.4/peerjs.min.js';
-  s.onload = function() {
-    st.textContent = '🟢 準備完了！ルームを作るか番号を入力して参加してね';
-    st.style.color = '#38bdf8';
-  };
-  s.onerror = function() {
-    var s2 = document.createElement('script');
-    var host2 = ['unpkg', 'com'].join('.');
-    s2.src = location.protocol + '//' + host2 + '/peerjs@1.5.4/dist/peerjs.min.js';
-    s2.onload = function() {
-      st.textContent = '🟢 準備完了！ルームを作るか番号を入力して参加してね';
-      st.style.color = '#38bdf8';
-    };
-    s2.onerror = function() {
-      st.textContent = '⚠️ 通信ライブラリの読み込みに失敗しました。再読み込みしてね';
-    };
-    document.head.appendChild(s2);
-  };
-  document.head.appendChild(s);
-
-  var savedName = localStorage.getItem('ym_name');
-  if (savedName) document.getElementById('nameInp').value = savedName;
-  var h = location.hash;
-  if (h && h.indexOf('#room=') === 0) {
-    var r = decodeURIComponent(h.slice(6)).trim();
-    if (r) document.getElementById('roomInp').value = r;
-  }
-})();
-
-async function initMedia() {
-  if (localStream) {
-    localStream.getTracks().forEach(function(t) { t.stop(); });
-  }
-  localStream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: isFront ? 'user' : 'environment' },
-    audio: true
-  });
-  localStream.getAudioTracks().forEach(function(t) { t.enabled = micOn; });
-  localStream.getVideoTracks().forEach(function(t) { t.enabled = camOn; });
-  renderStreams();
-}
-
-function renderStreams() {
-  var mv = document.getElementById('mainVid');
-  var pv = document.getElementById('pipVid');
-  var fClass = filters[fIdx];
-  if (!swapped) {
-    mv.srcObject = remoteStream || localStream;
-    mv.muted = !remoteStream;
-    mv.className = remoteStream ? '' : (isFront ? 'mirror ' + fClass : fClass);
-    pv.srcObject = localStream;
-    pv.className = isFront ? 'mirror ' + fClass : fClass;
-  } else {
-    mv.srcObject = localStream;
-    mv.muted = true;
-    mv.className = isFront ? 'mirror ' + fClass : fClass;
-    pv.srcObject = remoteStream || localStream;
-    pv.className = '';
-  }
-}
-
-function swapVids() {
-  if (!remoteStream) return;
-  swapped = !swapped;
-  renderStreams();
-}
-
-function setupData(c) {
-  conn = c;
-  conn.on('data', function(d) {
-    if (d.type === 'react') spawnEmoji(d.emo);
-    if (d.type === 'chat') {
-      addChat(d.name || '相手', d.text, false);
-      if (!document.getElementById('drawer').classList.contains('open')) {
-        document.getElementById('chatDot').style.display = 'block';
+    async function initMedia() {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode },
+          audio: true
+        });
+        localVideo.srcObject = localStream;
+      } catch (err) {
+        statusEl.textContent = 'カメラ/マイク許可が必要';
+        alert('カメラとマイクの使用を許可してください。');
       }
     }
-  });
-}
 
-function bindCall(call) {
-  activeCall = call;
-  call.on('stream', function(rs) {
-    remoteStream = rs;
-    document.getElementById('statusBadge').textContent = '🟢 通話中 (' + myRoom + ')';
-    renderStreams();
-  });
-  call.on('close', function() {
-    remoteStream = null;
-    document.getElementById('statusBadge').textContent = '🟡 相手が退出しました';
-    renderStreams();
-  });
-}
+    async function initApp() {
+      await initMedia();
+      const customId = createShortId();
+      peer = new Peer(customId);
 
-async function createRoom() {
-  if (typeof Peer === 'undefined') {
-    alert('まだ通信エンジンを準備中です。1〜2秒待ってからもう一度押してください！');
-    return;
-  }
-  var name = document.getElementById('nameInp').value.trim() || 'ホスト';
-  localStorage.setItem('ym_name', name);
-  try {
-    await initMedia();
-  } catch (e) {
-    alert('カメラとマイクの使用を許可してください！');
-    return;
-  }
-  myRoom = String(Math.floor(100000 + Math.random() * 900000));
-  document.getElementById('lobby').style.display = 'none';
-  document.getElementById('call').classList.add('active');
-  document.getElementById('statusBadge').textContent = '🔄 サーバー接続中...';
+      peer.on('open', (id) => {
+        myIdEl.textContent = id;
+        statusEl.textContent = '待機中';
+      });
 
-  peer = new Peer('ym-' + myRoom, getPeerCfg());
-  peer.on('open', function() {
-    document.getElementById('statusBadge').textContent = '⏳ 番号: ' + myRoom + ' (待機中)';
-    history.replaceState(null, '', '#room=' + myRoom);
-  });
-  peer.on('connection', function(c) { setupData(c); });
-  peer.on('call', function(call) {
-    call.answer(localStream);
-    bindCall(call);
-  });
-  peer.on('error', function(err) {
-    alert('通信エラー: ' + err.type);
-  });
-}
+      peer.on('call', (call) => {
+        statusEl.textContent = '通話中';
+        lobbyEl.style.display = 'none';
+        callScreenEl.style.display = 'block';
+        call.answer(localStream);
+        setupCallEvents(call);
+      });
 
-async function joinRoom() {
-  if (typeof Peer === 'undefined') {
-    alert('まだ通信エンジンを準備中です。1〜2秒待ってからもう一度押してください！');
-    return;
-  }
-  var r = document.getElementById('roomInp').value.trim();
-  if (!r) { alert('6桁のルーム番号を入力してください'); return; }
-  var name = document.getElementById('nameInp').value.trim() || 'ゲスト';
-  localStorage.setItem('ym_name', name);
-  try {
-    await initMedia();
-  } catch (e) {
-    alert('カメラとマイクの使用を許可してください！');
-    return;
-  }
-  myRoom = r;
-  document.getElementById('lobby').style.display = 'none';
-  document.getElementById('call').classList.add('active');
-  document.getElementById('statusBadge').textContent = '🔄 相手を呼び出し中 (' + myRoom + ')...';
+      peer.on('error', (err) => {
+        statusEl.textContent = '接続エラー';
+        alert('接続に失敗しました: ' + err.type);
+      });
+    }
 
-  peer = new Peer(getPeerCfg());
-  peer.on('open', function() {
-    var c = peer.connect('ym-' + myRoom);
-    setupData(c);
-    var call = peer.call('ym-' + myRoom, localStream);
-    bindCall(call);
-  });
-  peer.on('error', function(err) {
-    alert('接続エラー（' + err.type + '）。相手がルームを開いたままか番号を確認してください！');
-    endCall();
-  });
-}
+    function startCall() {
+      const targetId = document.getElementById('peer-id-input').value.trim();
+      if (!targetId) {
+        alert('相手のミーティングIDを入力してください');
+        return;
+      }
+      statusEl.textContent = '発信中...';
+      lobbyEl.style.display = 'none';
+      callScreenEl.style.display = 'block';
 
-function togMic() {
-  micOn = !micOn;
-  if (localStream) localStream.getAudioTracks().forEach(function(t) { t.enabled = micOn; });
-  var b = document.getElementById('micBtn');
-  b.textContent = micOn ? '🎙' : '🔇';
-  b.className = micOn ? 'cbtn' : 'cbtn off';
-}
+      const call = peer.call(targetId, localStream);
+      setupCallEvents(call);
+    }
 
-function togCam() {
-  camOn = !camOn;
-  if (localStream) localStream.getVideoTracks().forEach(function(t) { t.enabled = camOn; });
-  var b = document.getElementById('camBtn');
-  b.textContent = camOn ? '📷' : '🚫';
-  b.className = camOn ? 'cbtn' : 'cbtn off';
-}
+    function setupCallEvents(call) {
+      currentCall = call;
+      call.on('stream', (remoteStream) => {
+        statusEl.textContent = '通話中';
+        remoteVideo.srcObject = remoteStream;
+      });
+      call.on('close', () => {
+        endCall();
+      });
+    }
 
-async function flipCam() {
-  isFront = !isFront;
-  await initMedia();
-  if (activeCall && activeCall.peerConnection) {
-    var vt = localStream.getVideoTracks().shift();
-    var sender = activeCall.peerConnection.getSenders().find(function(s) {
-      return s.track && s.track.kind === 'video';
-    });
-    if (sender && vt) sender.replaceTrack(vt);
-  }
-}
+    function endCall() {
+      if (currentCall) {
+        currentCall.close();
+        currentCall = null;
+      }
+      remoteVideo.srcObject = null;
+      callScreenEl.style.display = 'none';
+      lobbyEl.style.display = 'flex';
+      statusEl.textContent = '待機中';
+    }
 
-function nextFilter() {
-  fIdx = (fIdx + 1) % filters.length;
-  renderStreams();
-  document.getElementById('statusBadge').textContent = '✨ フィルター: ' + fNames[fIdx];
-}
+    function toggleMic() {
+      if (!localStream) return;
+      micEnabled = !micEnabled;
+      localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+      const btn = document.getElementById('mic-btn');
+      btn.classList.toggle('off', !micEnabled);
+      btn.textContent = micEnabled ? '🎤' : '🔇';
+    }
 
-function sendReact(emo) {
-  spawnEmoji(emo);
-  if (conn && conn.open) conn.send({ type: 'react', emo: emo });
-}
+    function toggleCam() {
+      if (!localStream) return;
+      camEnabled = !camEnabled;
+      localStream.getVideoTracks().forEach(t => t.enabled = camEnabled);
+      const btn = document.getElementById('cam-btn');
+      btn.classList.toggle('off', !camEnabled);
+      btn.textContent = camEnabled ? '📷' : '🚫';
+    }
 
-function spawnEmoji(emo) {
-  var el = document.createElement('div');
-  el.className = 'float-emo';
-  el.textContent = emo;
-  el.style.left = (20 + Math.random() * 60) + '%';
-  document.getElementById('call').appendChild(el);
-  setTimeout(function() { el.remove(); }, 2200);
-}
+    async function switchCamera() {
+      if (!localStream) return;
+      facingMode = (facingMode === 'user') ? 'environment' : 'user';
+      localStream.getVideoTracks().forEach(t => t.stop());
 
-function openChat() {
-  document.getElementById('drawer').classList.add('open');
-  document.getElementById('chatDot').style.display = 'none';
-}
-function closeChat() { document.getElementById('drawer').classList.remove('open'); }
+      const newStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facingMode },
+        audio: true
+      });
+      localStream = newStream;
+      localVideo.srcObject = newStream;
+      localVideo.style.transform = (facingMode === 'user') ? 'scaleX(-1)' : 'none';
 
-function sendChat() {
-  var inp = document.getElementById('cinp'), txt = inp.value.trim();
-  if (!txt) return;
-  inp.value = '';
-  var name = localStorage.getItem('ym_name') || '自分';
-  addChat(name, txt, true);
-  if (conn && conn.open) conn.send({ type: 'chat', name: name, text: txt });
-}
+      if (currentCall && currentCall.peerConnection) {
+        const videoTrack = newStream.getVideoTracks()[0];
+        const sender = currentCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (sender) sender.replaceTrack(videoTrack);
+      }
+    }
 
-function addChat(name, txt, isMe) {
-  var box = document.getElementById('cbox');
-  var d = document.createElement('div');
-  d.className = 'cmsg ' + (isMe ? 'cme' : 'cyou');
-  d.textContent = (isMe ? '' : name + ': ') + txt;
-  box.appendChild(d);
-  box.scrollTop = box.scrollHeight;
-}
+    function copyId() {
+      const text = myIdEl.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('IDをコピーしました: ' + text);
+      });
+    }
 
-function copyInvite() {
-  var u = location.origin + location.pathname + '#room=' + myRoom;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(u).then(function() {
-      alert('招待リンクをコピーしました！相手に送ってね（番号: ' + myRoom + '）');
-    });
-  } else {
-    prompt('招待リンクをコピーしてください', u);
-  }
-}
-
-function endCall() {
-  if (activeCall) activeCall.close();
-  if (peer) peer.destroy();
-  if (localStream) localStream.getTracks().forEach(function(t) { t.stop(); });
-  location.hash = '';
-  location.reload();
-}
-</script>
+    initApp();
+  </script>
 </body>
 </html>
