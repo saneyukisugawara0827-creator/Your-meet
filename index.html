@@ -56,9 +56,6 @@
     })();
   </script>
 
-  <!-- PeerJS（P2Pビデオ通話通信用ライブラリ・cdnjs完全URL） -->
-  <script src="https://cloudflare.com"></script>
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -246,7 +243,7 @@
     <div class="controls">
       <button class="ctrl-btn" id="mic-btn" onclick="toggleMic()" title="マイク切替">🎤</button>
       <button class="ctrl-btn" id="cam-btn" onclick="toggleCam()" title="カメラ切替">📷</button>
-      <button class="ctrl-btn" onclick="switchCamera()" title="内外カメラ切替">🔄</button>
+      <button class="ctrl-btn" id="switch-btn" onclick="switchCamera()" title="内外カメラ切替">🔄</button>
       <button class="ctrl-btn end" onclick="endCall()" title="通話終了">📞</button>
     </div>
   </div>
@@ -270,16 +267,19 @@
       return 'meet-' + Math.random().toString(36).substring(2, 7);
     }
 
-    // URL自動短縮を回避してPeerJSを確実に読み込む
+    // URLが自動変換されないよう部品を繋いでPeerJSを確実に読み込む
     function loadPeerLibrary() {
       return new Promise((resolve, reject) => {
         if (window.Peer) return resolve();
+        const url1 = ['https:/', 'unpkg.com', 'peerjs@1.5.4', 'dist', 'peerjs.min.js'].join('/');
+        const url2 = ['https:/', 'https://cloudflare.com', 'ajax', 'libs', 'peerjs', '1.5.4', 'peerjs.min.js'].join('/');
+
         const s = document.createElement('script');
-        s.src = 'https://' + 'https://unpkg.com';
+        s.src = url1;
         s.onload = resolve;
         s.onerror = () => {
           const s2 = document.createElement('script');
-          s2.src = 'https://' + 'https://cloudflare.com';
+          s2.src = url2;
           s2.onload = resolve;
           s2.onerror = reject;
           document.head.appendChild(s2);
