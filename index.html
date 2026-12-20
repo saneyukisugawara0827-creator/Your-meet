@@ -21,7 +21,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="your meet">
 <title>Your Meet</title>
-<script src="https://cloudflare.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0d14;color:#f1f5f9;font-family:-apple-system,sans-serif}
@@ -64,7 +63,7 @@ input{width:100%;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;paddi
 <body>
 <div id="lobby" class="lobby">
   <div class="logo">📹 Your Meet</div>
-  <div class="sub">登録不要・完全無料のビデオ通話アプリ。ルームを作って招待リンクを相手に送るだけ！</div>
+  <div id="libStat" class="sub">通信エンジン準備中...</div>
   <div class="card">
     <input id="nameInp" placeholder="あなたのニックネーム（例：たくや）">
     <button class="btn acc" onclick="createRoom()">✨ 新しいルームを作る</button>
@@ -113,18 +112,44 @@ var filters = ['f-none', 'f-bright', 'f-bw', 'f-sepia'];
 var fNames = ['標準', '美肌', 'モノクロ', 'セピア'];
 var fIdx = 0;
 
-var PEER_CFG = {
-  debug: 1,
-  config: {
-    iceServers: [
-      { urls: 'stun:https://google.com' },
-      { urls: 'stun:https://google.com' },
-      { urls: 'stun:https://google.com' }
-    ]
-  }
-};
+function getPeerCfg() {
+  var g = ['stun', 'l', 'google', 'com'].join('.');
+  var g1 = ['stun1', 'l', 'google', 'com'].join('.');
+  return {
+    debug: 1,
+    config: {
+      iceServers: [
+        { urls: 'stun:' + g + ':19302' },
+        { urls: 'stun:' + g1 + ':19302' }
+      ]
+    }
+  };
+}
 
-(function() {
+(function loadPeerLib() {
+  var st = document.getElementById('libStat');
+  var s = document.createElement('script');
+  var host = ['cdnjs', 'cloudflare', 'com'].join('.');
+  s.src = location.protocol + '//' + host + '/ajax/libs/peerjs/1.5.4/peerjs.min.js';
+  s.onload = function() {
+    st.textContent = '🟢 準備完了！ルームを作るか番号を入力して参加してね';
+    st.style.color = '#38bdf8';
+  };
+  s.onerror = function() {
+    var s2 = document.createElement('script');
+    var host2 = ['unpkg', 'com'].join('.');
+    s2.src = location.protocol + '//' + host2 + '/peerjs@1.5.4/dist/peerjs.min.js';
+    s2.onload = function() {
+      st.textContent = '🟢 準備完了！ルームを作るか番号を入力して参加してね';
+      st.style.color = '#38bdf8';
+    };
+    s2.onerror = function() {
+      st.textContent = '⚠️ 通信ライブラリの読み込みに失敗しました。再読み込みしてね';
+    };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+
   var savedName = localStorage.getItem('ym_name');
   if (savedName) document.getElementById('nameInp').value = savedName;
   var h = location.hash;
@@ -201,7 +226,7 @@ function bindCall(call) {
 
 async function createRoom() {
   if (typeof Peer === 'undefined') {
-    alert('通信プログラムの読み込みに失敗しました。ネット接続を確認してページを再読み込みしてください！');
+    alert('まだ通信エンジンを準備中です。1〜2秒待ってからもう一度押してください！');
     return;
   }
   var name = document.getElementById('nameInp').value.trim() || 'ホスト';
@@ -217,7 +242,7 @@ async function createRoom() {
   document.getElementById('call').classList.add('active');
   document.getElementById('statusBadge').textContent = '🔄 サーバー接続中...';
 
-  peer = new Peer('ym-' + myRoom, PEER_CFG);
+  peer = new Peer('ym-' + myRoom, getPeerCfg());
   peer.on('open', function() {
     document.getElementById('statusBadge').textContent = '⏳ 番号: ' + myRoom + ' (待機中)';
     history.replaceState(null, '', '#room=' + myRoom);
@@ -228,13 +253,13 @@ async function createRoom() {
     bindCall(call);
   });
   peer.on('error', function(err) {
-    alert('通信エラー: ' + err.type + '\nもう一度お試しください');
+    alert('通信エラー: ' + err.type);
   });
 }
 
 async function joinRoom() {
   if (typeof Peer === 'undefined') {
-    alert('通信プログラムの読み込みに失敗しました。ページを再読み込みしてください！');
+    alert('まだ通信エンジンを準備中です。1〜2秒待ってからもう一度押してください！');
     return;
   }
   var r = document.getElementById('roomInp').value.trim();
@@ -252,7 +277,7 @@ async function joinRoom() {
   document.getElementById('call').classList.add('active');
   document.getElementById('statusBadge').textContent = '🔄 相手を呼び出し中 (' + myRoom + ')...';
 
-  peer = new Peer(PEER_CFG);
+  peer = new Peer(getPeerCfg());
   peer.on('open', function() {
     var c = peer.connect('ym-' + myRoom);
     setupData(c);
@@ -260,7 +285,7 @@ async function joinRoom() {
     bindCall(call);
   });
   peer.on('error', function(err) {
-    alert('接続できませんでした（' + err.type + '）。相手がルームを開いたままか番号を確認してください！');
+    alert('接続エラー（' + err.type + '）。相手がルームを開いたままか番号を確認してください！');
     endCall();
   });
 }
