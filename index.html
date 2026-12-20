@@ -3,7 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <link id="appIcon" rel="apple-touch-icon">
+<!-- iPhone ホーム画面追加時の設定一式 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Your Meet">
+
+<!-- iPhone ホーム画面アイコン & ブラウザタブアイコン（PNG Base64） -->
+<link rel="apple-touch-icon" id="app-icon-ios" href="">
+<link rel="icon" type="image/png" id="app-icon-fav" href="">
+
 <script>
+  (function() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+
+    // 1. 背景グラデーション（エメラルドグリーン → ブルー）
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, '#00c853');
+    grad.addColorStop(1, '#0091ea');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // 2. ビデオカメラ本体（白・角丸）
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(105, 155, 205, 155, 30);
+    ctx.fill();
+
+    // 3. ビデオカメラのレンズ部分（右側の台形）
+    ctx.beginPath();
+    ctx.moveTo(325, 195);
+    ctx.lineTo(410, 153);
+    ctx.lineTo(410, 312);
+    ctx.lineTo(325, 270);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. 下部テキスト「Your Meet」（横幅に収まるようサイズ調整済み）
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 46px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Your Meet', 256, 425);
+
+    // 5. PNG形式のBase64データURLに変換してセット
+    const pngBase64 = c.toDataURL('image/png');
+    document.getElementById('app-icon-ios').href = pngBase64;
+    document.getElementById('app-icon-fav').href = pngBase64;
+  })();
+</script>
+  <script>
 (function(){
   var c=document.createElement('canvas');c.width=180;c.height=180;
   var x=c.getContext('2d');
