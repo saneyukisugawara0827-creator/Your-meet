@@ -12,12 +12,8 @@
   g.addColorStop(1,'#2563eb');
   x.fillStyle=g;x.fillRect(0,0,180,180);
   x.fillStyle='#ffffff';
-  x.beginPath();
-  x.roundRect(38,62,74,56,12);
-  x.fill();
-  x.beginPath();
-  x.moveTo(114,82);x.lineTo(144,64);x.lineTo(144,116);x.lineTo(114,98);
-  x.closePath();x.fill();
+  x.beginPath();x.roundRect(38,62,74,56,12);x.fill();
+  x.beginPath();x.moveTo(114,82);x.lineTo(144,64);x.lineTo(144,116);x.lineTo(114,98);x.closePath();x.fill();
   document.getElementById('appIcon').href=c.toDataURL('image/png');
 })();
 </script>
@@ -25,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="your meet">
 <title>Your Meet</title>
-<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0d14;color:#f1f5f9;font-family:-apple-system,sans-serif}
@@ -42,9 +38,9 @@ input{width:100%;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;paddi
 #pipVid{position:absolute;top:56px;right:12px;width:108px;height:152px;object-fit:cover;border-radius:14px;border:2px solid #38bdf8;background:#141824;z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 .mirror{transform:scaleX(-1)}
 .topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:15;gap:6px}
-.badge{background:rgba(20,24,36,.8);backdrop-filter:blur(6px);padding:6px 10px;border-radius:99px;font-size:12px;border:1px solid #283046}
+.badge{background:rgba(20,24,36,.85);padding:6px 10px;border-radius:99px;font-size:12px;border:1px solid #283046}
 .sbtn{background:rgba(56,189,248,.2);border:1px solid #38bdf8;color:#38bdf8;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.reactbar{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:rgba(20,24,36,.75);backdrop-filter:blur(6px);padding:6px 12px;border-radius:99px;z-index:15}
+.reactbar{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:rgba(20,24,36,.8);padding:6px 12px;border-radius:99px;z-index:15}
 .rbtn{background:none;border:none;font-size:22px}
 .dock{position:absolute;bottom:16px;left:10px;right:10px;display:flex;justify-content:center;gap:8px;z-index:15}
 .cbtn{width:48px;height:48px;border-radius:50%;border:none;background:rgba(30,36,54,.9);color:#f1f5f9;font-size:20px;position:relative}
@@ -53,7 +49,7 @@ input{width:100%;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;paddi
 .dot{display:none;position:absolute;top:2px;right:2px;width:10px;height:10px;background:#38bdf8;border-radius:50%}
 .float-emo{position:absolute;bottom:140px;font-size:40px;animation:rise 2.2s ease-out forwards;pointer-events:none;z-index:20}
 @keyframes rise{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-260px) scale(1.4)}}
-.drawer{display:none;position:absolute;inset:0;background:rgba(11,13,20,.92);z-index:30;flex-direction:column;padding:14px}
+.drawer{display:none;position:absolute;inset:0;background:rgba(11,13,20,.94);z-index:30;flex-direction:column;padding:14px}
 .drawer.open{display:flex}
 .dhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #283046}
 #cbox{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:8px}
@@ -97,7 +93,6 @@ input{width:100%;background:#0b0d14;border:1px solid #283046;color:#f1f5f9;paddi
     <button id="camBtn" class="cbtn" onclick="togCam()">📷</button>
     <button class="cbtn" onclick="flipCam()">🔄</button>
     <button id="fltBtn" class="cbtn" onclick="nextFilter()">✨</button>
-    <button id="fltBtn" class="cbtn" onclick="nextFilter()">✨</button>
     <button class="cbtn" onclick="openChat()">💬<span id="chatDot" class="dot"></span></button>
     <button class="cbtn end" onclick="endCall()">📞</button>
   </div>
@@ -117,6 +112,17 @@ var myRoom = '', isFront = true, micOn = true, camOn = true, swapped = false;
 var filters = ['f-none', 'f-bright', 'f-bw', 'f-sepia'];
 var fNames = ['標準', '美肌', 'モノクロ', 'セピア'];
 var fIdx = 0;
+
+var PEER_CFG = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: 'stun:https://google.com' },
+      { urls: 'stun:https://google.com' },
+      { urls: 'stun:https://google.com' }
+    ]
+  }
+};
 
 (function() {
   var savedName = localStorage.getItem('ym_name');
@@ -194,6 +200,10 @@ function bindCall(call) {
 }
 
 async function createRoom() {
+  if (typeof Peer === 'undefined') {
+    alert('通信プログラムの読み込みに失敗しました。ネット接続を確認してページを再読み込みしてください！');
+    return;
+  }
   var name = document.getElementById('nameInp').value.trim() || 'ホスト';
   localStorage.setItem('ym_name', name);
   try {
@@ -205,10 +215,11 @@ async function createRoom() {
   myRoom = String(Math.floor(100000 + Math.random() * 900000));
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('call').classList.add('active');
-  document.getElementById('statusBadge').textContent = '⏳ 番号: ' + myRoom + ' (待機中)';
+  document.getElementById('statusBadge').textContent = '🔄 サーバー接続中...';
 
-  peer = new Peer('yourmeet-' + myRoom);
+  peer = new Peer('ym-' + myRoom, PEER_CFG);
   peer.on('open', function() {
+    document.getElementById('statusBadge').textContent = '⏳ 番号: ' + myRoom + ' (待機中)';
     history.replaceState(null, '', '#room=' + myRoom);
   });
   peer.on('connection', function(c) { setupData(c); });
@@ -217,11 +228,15 @@ async function createRoom() {
     bindCall(call);
   });
   peer.on('error', function(err) {
-    alert('通信エラー: ' + err.type);
+    alert('通信エラー: ' + err.type + '\nもう一度お試しください');
   });
 }
 
 async function joinRoom() {
+  if (typeof Peer === 'undefined') {
+    alert('通信プログラムの読み込みに失敗しました。ページを再読み込みしてください！');
+    return;
+  }
   var r = document.getElementById('roomInp').value.trim();
   if (!r) { alert('6桁のルーム番号を入力してください'); return; }
   var name = document.getElementById('nameInp').value.trim() || 'ゲスト';
@@ -235,17 +250,17 @@ async function joinRoom() {
   myRoom = r;
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('call').classList.add('active');
-  document.getElementById('statusBadge').textContent = '🔄 接続中 (' + myRoom + ')...';
+  document.getElementById('statusBadge').textContent = '🔄 相手を呼び出し中 (' + myRoom + ')...';
 
-  peer = new Peer();
+  peer = new Peer(PEER_CFG);
   peer.on('open', function() {
-    var c = peer.connect('yourmeet-' + myRoom);
+    var c = peer.connect('ym-' + myRoom);
     setupData(c);
-    var call = peer.call('yourmeet-' + myRoom, localStream);
+    var call = peer.call('ym-' + myRoom, localStream);
     bindCall(call);
   });
-  peer.on('error', function() {
-    alert('ルームが見つかりません。番号を確認してください！');
+  peer.on('error', function(err) {
+    alert('接続できませんでした（' + err.type + '）。相手がルームを開いたままか番号を確認してください！');
     endCall();
   });
 }
